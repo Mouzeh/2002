@@ -1,8 +1,15 @@
 <script setup lang="ts">
 // Asegúrate de tener este composable o crea uno similar
 const { navOpacity } = useScroll()
-const links = ['Menú', 'Galería', 'Nosotros', 'Contacto']
 const menuOpen = ref(false)
+
+// CAMBIO 1: Convertir links en objetos con ruta
+const links = [
+  { name: 'Menú', path: '/menu' },
+  { name: 'Galería', path: '/galeria' },
+  { name: 'Nosotros', path: '/nosotros' },
+  { name: 'Contacto', path: '/contacto' }
+]
 
 const toggleMenu = () => menuOpen.value = !menuOpen.value
 const closeMenu = () => menuOpen.value = false
@@ -28,20 +35,21 @@ const closeMenu = () => menuOpen.value = false
       />
     </NuxtLink>
 
-    <!-- Desktop -->
+    <!-- Desktop - CAMBIO 2: Usar link.path -->
     <div class="desktop-nav">
       <NuxtLink 
         v-for="link in links" 
-        :key="link" 
-        :to="`#${link.toLowerCase()}`" 
+        :key="link.name" 
+        :to="link.path"
         class="nav-link"
       >
-        {{ link }}
+        {{ link.name }}
       </NuxtLink>
     </div>
 
     <div class="navbar-right">
-      <NuxtLink to="#reservas" class="nav-cta">Reservar</NuxtLink>
+      <!-- CAMBIO 3: Reservar a página independiente -->
+      <NuxtLink to="/reservas" class="nav-cta">Reservar</NuxtLink>
 
       <!-- Hamburguesa -->
       <button class="hamburger" :class="{ 'is-open': menuOpen }" @click="toggleMenu" aria-label="Menú">
@@ -50,21 +58,21 @@ const closeMenu = () => menuOpen.value = false
     </div>
   </nav>
 
-  <!-- Menú móvil -->
+  <!-- Menú móvil - CAMBIO 4: Actualizar enlaces móviles -->
   <Teleport to="body">
     <Transition name="mobile-menu">
       <div v-if="menuOpen" class="mobile-overlay" @click="closeMenu">
         <div class="mobile-menu" @click.stop>
           <NuxtLink 
             v-for="link in links"
-            :key="link"
-            :to="`#${link.toLowerCase()}`"
+            :key="link.name"
+            :to="link.path"
             class="mobile-link"
             @click="closeMenu"
           >
-            {{ link }}
+            {{ link.name }}
           </NuxtLink>
-          <NuxtLink to="#reservas" class="mobile-cta" @click="closeMenu">Reservar</NuxtLink>
+          <NuxtLink to="/reservas" class="mobile-cta" @click="closeMenu">Reservar</NuxtLink>
         </div>
       </div>
     </Transition>
@@ -72,6 +80,7 @@ const closeMenu = () => menuOpen.value = false
 </template>
 
 <style scoped>
+/* Tu CSS permanece igual */
 .navbar {
   position: fixed;
   top: 0; 
